@@ -23,6 +23,6 @@ const { name, posts } = Astro.props as { name: string; posts: Post[] };
 ---
 
 <Base title={`Tagged “${name}”`} description={`Posts tagged ${name}.`}>
-  <h1>Tagged “{name}”</h1>
+  <h1 class="page-title">Tagged “{name}”</h1>
   <PostList posts={posts} />
 </Base>

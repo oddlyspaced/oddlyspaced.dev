@@ -78,7 +78,7 @@ test('rss lists published posts only', () => {
 });
 
 test('about page exists', () => {
-  assert.match(read('about/index.html'), /Senior Engineer at Swish/);
+  assert.match(read('about/index.html'), /Senior Engineer at (<a[^>]*>)?Swish/);
 });
 
 test('sitemap exists', () => {
@@ -104,4 +104,20 @@ test('404 page exists', () => {
   const html = read('404.html');
   assert.match(html, /Page not found/);
   assert.match(html, /oddlyspaced/);
+});
+
+test('pages load Inter', () => {
+  assert.match(pageCss(read('index.html')), /Inter Variable/);
+});
+
+test('theme toggle exists', () => {
+  assert.match(read('index.html'), /id="theme-toggle"/);
+});
+
+test('code blocks follow the theme', () => {
+  assert.match(read('blog/hello-world/index.html'), /--shiki-dark/);
+});
+
+test('post shows reading time', () => {
+  assert.match(read('blog/hello-world/index.html'), /\d+ min read/);
 });

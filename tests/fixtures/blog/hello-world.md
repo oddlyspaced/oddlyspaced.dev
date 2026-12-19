@@ -10,3 +10,8 @@ Inline math: $E = mc^2$.
 $$
 \mathcal{L} = \sum_i \log p(x_i)
 $$
+
+```python
+def hello():
+    return "world"
+```

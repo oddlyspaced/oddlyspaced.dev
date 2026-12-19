@@ -11,3 +11,13 @@ export async function getPosts(): Promise<Post[]> {
 export function formatDate(date: Date): string {
   return date.toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
+
+export function formatDateLong(date: Date): string {
+  return date.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+}
+
+/** Reading time in minutes at 230 words per minute, minimum 1. */
+export function readingTime(body: string | undefined): number {
+  const words = (body ?? '').replace(/<[^>]*>|```[\s\S]*?```/g, ' ').split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 230));
+}

@@ -3,17 +3,18 @@ import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
 import { getPosts } from '../lib/posts';
 
-const posts = (await getPosts()).slice(0, 5);
+const all = await getPosts();
+const posts = all.slice(0, 5);
 ---
 
 <Base title="Hardik Srivastava">
   <section class="intro">
     <h1>Hardik Srivastava</h1>
-    <p>Senior Engineer at Swish.</p>
+    <p>Senior Engineer at Swish. Notes on my experiments and the things I learn from them.</p>
   </section>
   <section>
-    <h2 class="section-title">Latest posts</h2>
+    <h2 class="section-title">Writing</h2>
     <PostList posts={posts} />
-    <p><a href="/blog/">All posts →</a></p>
+    {all.length > posts.length && <p><a href="/blog/">All posts</a></p>}
   </section>
 </Base>
