@@ -16,7 +16,7 @@ const { items, detailed = false } = Astro.props;
         <a href={detailed ? c.url : `/open-source/#${c.project.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} id={detailed ? c.project.toLowerCase().replace(/[^a-z0-9]+/g, '-') : undefined}>
           {c.project}
         </a>
-        <span class="oss-meta">{c.about}, {year(c)}</span>
+        <span class="oss-meta">{detailed ? c.about : `${c.about}, ${year(c)}`}</span>
         <p>{c.summary}</p>
         {detailed && (
           <ul class="oss-items">

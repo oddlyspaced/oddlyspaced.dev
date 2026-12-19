@@ -92,6 +92,8 @@ p { margin: 0 0 1.2rem; }
 .oss-items { list-style: none; padding: 0; margin: 0.9rem 0 0; }
 .oss-items li { margin: 0.35rem 0; }
 .post-list .oss-items a { font-size: 1rem; font-weight: 400; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+.year-group + .year-group { margin-top: 4.5rem; }
+.year { font-size: 1rem; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; margin: 0 0 1.5rem; }
 .page-title { margin-bottom: 3.5rem; }
 .post-list { list-style: none; padding: 0; margin: 0; }
 .post-list > li + li { margin-top: 2.75rem; }

@@ -1,10 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
 import OpenSourceList from '../components/OpenSourceList.astro';
-import { contributions } from '../lib/open-source';
+import { contributions, year } from '../lib/open-source';
+
+// contributions is newest first, so the years come out newest first too.
+const years = [...new Set(contributions.map(year))];
 ---
 
 <Base title="Open source" description="Open source contributions by Hardik Srivastava.">
   <h1 class="page-title">Open source</h1>
-  <OpenSourceList items={contributions} detailed />
+  {
+    years.map((y) => (
+      <section class="year-group">
+        <h2 class="year">{y}</h2>
+        <OpenSourceList items={contributions.filter((c) => year(c) === y)} detailed />
+      </section>
+    ))
+  }
 </Base>

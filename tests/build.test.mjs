@@ -142,3 +142,12 @@ test('open source page links contributions', () => {
   assert.match(html, /href="https:\/\/github\.com\/DerpFest-AOSP\/android_vendor_derpfest\/pull\/14"/);
   assert.match(html, /href="https:\/\/github\.com\/react\/react-native\/commit\/cc1d2853fb2b64adfb884cb30c8d22ce0260be15"/);
 });
+
+test('open source page groups contributions by year, newest first', () => {
+  const html = read('open-source/index.html');
+  const y2026 = html.indexOf('>2026</h2>');
+  const derp = html.indexOf('>DerpFest<');
+  const y2024 = html.indexOf('>2024</h2>');
+  const rn = html.indexOf('>React Native<');
+  assert.ok(y2026 > -1 && y2026 < derp && derp < y2024 && y2024 < rn, 'year headings precede their projects');
+});
