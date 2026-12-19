@@ -59,3 +59,22 @@ test('empty site builds', () => {
   assert.equal(r.status, 0, r.stderr);
   assert.match(readFileSync(new URL('dist-empty/index.html', new URL('../', import.meta.url)), 'utf8'), /No posts yet\./);
 });
+
+test('tag pages use slugs', () => {
+  assert.match(read('tags/model-pruning/index.html'), /Hello, world/);
+});
+
+test('rss lists published posts only', () => {
+  const xml = read('rss.xml');
+  assert.match(xml, /Hello, world/);
+  assert.match(xml, /Second post/);
+  assert.doesNotMatch(xml, /Draft example/);
+});
+
+test('about page exists', () => {
+  assert.match(read('about/index.html'), /Senior Engineer at Swish/);
+});
+
+test('sitemap exists', () => {
+  assert.ok(existsSync(new URL('sitemap-index.xml', DIST)));
+});

@@ -2,7 +2,7 @@
 title: Hello, world
 description: Fixture post with math.
 date: 2026-12-01
-tags: [test]
+tags: [test, Model Pruning]
 ---
 
 Inline math: $E = mc^2$.
