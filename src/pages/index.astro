@@ -1,17 +1,19 @@
 ---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../lib/posts';
+
+const posts = (await getPosts()).slice(0, 5);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Hardik Srivastava</title>
-	</head>
-	<body>
-		<h1>Hardik Srivastava</h1>
-		<p>Senior Engineer at Swish</p>
-	</body>
-</html>
+<Base title="Hardik Srivastava">
+  <section class="intro">
+    <h1>Hardik Srivastava</h1>
+    <p>Senior Engineer at Swish.</p>
+  </section>
+  <section>
+    <h2 class="section-title">Latest posts</h2>
+    <PostList posts={posts} />
+    <p><a href="/blog/">All posts →</a></p>
+  </section>
+</Base>
