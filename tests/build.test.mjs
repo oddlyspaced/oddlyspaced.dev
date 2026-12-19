@@ -121,3 +121,9 @@ test('code blocks follow the theme', () => {
 test('post shows reading time', () => {
   assert.match(read('blog/hello-world/index.html'), /\d+ min read/);
 });
+
+test('home page links socials', () => {
+  const html = read('index.html');
+  assert.match(html, /href="https:\/\/github\.com\/oddlyspaced"/);
+  assert.match(html, /href="https:\/\/www\.linkedin\.com\/in\/srivastavahardik\/"/);
+});
