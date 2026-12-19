@@ -1,0 +1,232 @@
+---
+title: "Experiment: Pruning a bigger model did not make a better refund decider"
+description: "I pruned Qwen3-1.7B to the 0.6B shape, distilled it, and trained it as a System One model for refund decisions. It predicted complaint text better, but its decisions were slightly worse."
+date: 2026-12-20
+tags: [pruning, distillation, system-one, qwen3]
+draft: false
+---
+
+import LineChart from '../../components/LineChart.astro';
+import coverage from '../../data/coverage-curve.json';
+import distill from '../../data/distill-curve.json';
+
+I work at [Swish](https://justswish.in), a startup that aims to provide quality food in a short duration of time. I work as a senior engineer. This blog is where I write up my experiments and learnings from my daily life, including ones that do not work out. This is the first one, and it did not work out the way I hoped.
+
+## The question
+
+This experiment tests two ideas together.
+
+1. **Domain pruning.** Take a bigger model. Find the parts that matter for your domain. Cut the rest, then distill. The result has the size of a small model, but it should know your domain better.
+2. **System One handling.** At Swish, every customer complaint ends in a decision: a full refund or a partial refund. Our support team makes that call thousands of times. I wanted to know if a small, dedicated and fast model can assist in this. This is also the idea behind **System One** decision models, such as TypeSafe AI's [Jev](https://typesafe.ai). These models read a situation and answer typed questions with calibrated probabilities. They return structured answers, not free-form text.
+
+The question: **does a pruned model make a better System One than a stock small model of the same size?**
+
+## Short answer
+
+No, not at this scale.
+
+- **Scale:** I pruned a 1.7B model to 0.6B, which removes 65% of the parameters. Then I distilled it from the original 1.7B model on 1.6M tokens (half Swish complaint text, half general English from WikiText-103). Everything ran on one laptop.
+- **Language model:** the pruned model predicts complaint text much better than stock Qwen3-0.6B.
+- **Decisions:** the pruned model makes slightly worse refund decisions than stock Qwen3-0.6B.
+
+## The experiment
+
+| Item | Setting |
+|---|---|
+| Input | Ticket type, dish items and complaint text. About 36 tokens on average. |
+| Output | Full refund or partial refund. |
+| Test set | The 15,000 most recent tickets. |
+| Validation set | The 10,000 tickets before the test set. |
+| Training set | All older tickets. For the model comparisons, only tickets after the policy change. |
+
+**I split the data by time, not at random.** The refund policy changed during the data period. A random split leaks future tickets into training.
+
+**I masked leaked answers.** In about 10% of tickets, the support agent wrote the decision into the complaint text, for example "partial refund given". I masked these phrases. Otherwise the model reads the answer from the input.
+
+**The main metric is coverage at 95% agreement.** Support agents disagree on similar tickets, so accuracy has a ceiling. A System One model does not have to decide every ticket. It must decide many tickets with confidence and pass the rest to a person. To measure this, I sort the tickets by model confidence. Coverage is the largest share of tickets that the model can decide alone while it agrees with the support team on 95% of them.
+
+I also report:
+
+- **AUC (area under the ROC curve):** how well the model ranks full-refund tickets above partial-refund tickets. Higher is better: 0.5 is chance, 1.0 is perfect.
+- **ECE (expected calibration error):** the average gap between the model's stated confidence and its actual accuracy. 0 is perfect.
+- **p50 latency:** the median time to score one ticket.
+
+## Baselines
+
+Before I trained any LLM, I measured two cheap baselines.
+
+| Model | AUC | Coverage at 95% |
+|---|---|---|
+| Rule: ticket type → most common decision | 0.860 | 60.7% |
+| TF-IDF + logistic regression | **0.896** | **73.6%** |
+
+TF-IDF + logistic regression trains in minutes. It decides almost three quarters of the tickets alone at 95% agreement. An LLM must do better than this.
+
+## Can a base LLM make the decision?
+
+No. I gave stock Qwen3-0.6B and Qwen3-1.7B the task 8-shot and read the probabilities of the two answers.
+
+| Model | AUC |
+|---|---|
+| Qwen3-0.6B, 8-shot | 0.41 |
+| Qwen3-1.7B, 8-shot | 0.53 |
+
+Both results are at chance level. A company's refund policy is not in the pretraining data. The model must learn it from past decisions. For this reason, the experiment has two phases:
+
+1. **Phase A:** prune and distill. Measure the result as a language model, with perplexity.
+2. **Phase B:** add a classification head to the backbone. Fine-tune on past decisions. Measure the decisions.
+
+## Phase A: pruning and distillation
+
+In this phase I measure each model by **perplexity (ppl)**: how well it predicts held-out text. Lower is better. *Complaint ppl* uses held-out Swish complaint text. *General ppl* uses general English (WikiText).
+
+Qwen3-1.7B and Qwen3-0.6B have the same architecture, except for two widths:
+
+| Width | Qwen3-1.7B | Qwen3-0.6B |
+|---|---|---|
+| Hidden size | 2,048 | 1,024 |
+| MLP size | 6,144 | 3,072 |
+
+Thus I can prune the 1.7B model to *exactly* the 0.6B shape. Both models then have 596M parameters, which makes the comparison fair.
+
+**Pruning.** I scored MLP neurons and hidden channels by mean activation, as in [Minitron](https://arxiv.org/abs/2407.14679). I used 1,024 chunks of calibration text, in two versions: complaint text only, and complaint text mixed with general English.
+
+| Model | Params | Complaint ppl | General ppl |
+|---|---|---|---|
+| Stock Qwen3-1.7B | 1,721M | 28.23 | 15.06 |
+| Stock Qwen3-0.6B | 596M | 36.16 | 21.03 |
+| 1.7B, MLP cut only, complaint calibration text | 1,192M | 50.02 | 143.06 |
+| 1.7B, MLP cut only, mixed calibration text | 1,192M | 68.61 | 65.65 |
+| 1.7B → 0.6B shape, complaint calibration text | 596M | 9,763 | 4,557 |
+| 1.7B → 0.6B shape, mixed calibration text | 596M | 8,266 | 5,492 |
+
+- **The MLP cut is safe.** It removes 31% of the parameters, and the model stays usable.
+- **The hidden-size cut breaks the model.** The model is unusable until you retrain it. Minitron reports the same result.
+- **The calibration text sets the trade-off.** Complaint calibration text keeps complaint text better. Mixed calibration text keeps general text better.
+
+**Distillation.** I distilled the 0.6B-shape model (mixed calibration text) from the unpruned 1.7B teacher. I used 1.6M tokens: half complaint text, half general English. The run took 92 minutes.
+
+| Metric | After pruning | After 25 steps | End |
+|---|---|---|---|
+| Complaint ppl | 8,310 | 33.5 | **24.81** |
+| General ppl | 6,052 | 103.3 | **39.39** |
+
+The start and step-25 values come from a quick evaluation on 32 chunks. The end values come from the full evaluation.
+
+<LineChart
+  title="Perplexity during distillation"
+  caption="Quick evaluation every 25 steps (log scale). Complaint ppl drops fast and is flat after about step 100. General ppl falls slowly and is still falling at step 200."
+  xLabel="Distillation step"
+  yLabel="Perplexity (log scale)"
+  xDomain={[0, 200]}
+  yDomain={[10, 10000]}
+  xTicks={[0, 50, 100, 150, 200]}
+  yTicks={[10, 100, 1000, 10000]}
+  yLog
+  legend={false}
+  series={[
+    { name: 'Complaint text', color: 'series-1', endLabel: true, points: distill.ppl.map((r) => [r[0], r[1]]) },
+    { name: 'General text', color: 'series-2', endLabel: true, points: distill.ppl.map((r) => [r[0], r[2]]) },
+  ]}
+/>
+
+- **Complaint ppl** is better than stock 0.6B (36.16) and better than the 1.7B teacher (28.23).
+- **General ppl** is still worse than stock 0.6B (21.03). It was still falling slowly at the end of the run.
+
+**Caveat:** part of the complaint gain comes from training on complaint text, not from pruning. A fair control distills stock 0.6B on the same 1.6M tokens. I did not run this control. Phase B shows why.
+
+## Phase B: System One models
+
+Both backbones got the same recipe:
+
+1. Add a classification head.
+2. Train for one epoch on the tickets after the policy change.
+3. Apply temperature scaling on the validation set.
+
+| Model (596M) | AUC | Coverage at 95% | ECE | Latency p50 |
+|---|---|---|---|---|
+| TF-IDF + logistic regression (baseline) | 0.896 | 73.6% | – | – |
+| System One on stock Qwen3-0.6B | **0.898** | **73.5%** | 0.020 | 42 ms |
+| System One on pruned and distilled 1.7B | 0.894 | 69.6% | 0.018 | 43 ms |
+
+<LineChart
+  title="Coverage vs. agreement with the support team"
+  caption="Tickets sorted by model confidence. Each point shows the agreement on the most confident tickets that the model decides alone. Dots mark coverage at 95% agreement."
+  xLabel="Coverage: share of tickets decided by the model"
+  yLabel="Agreement"
+  xDomain={[0, 100]}
+  yDomain={[85, 100]}
+  xTicks={[0, 20, 40, 60, 80, 100]}
+  yTicks={[85, 90, 95, 100]}
+  xFormat="%"
+  yFormat="%"
+  refLine={[95, '95% agreement']}
+  series={coverage.series.map((s, i) => ({
+    name: `${s.name} (${s.cov95}%)`,
+    color: ['baseline', 'series-1', 'series-2'][i],
+    dashed: i === 0,
+    points: s.points,
+    marker: [s.cov95, 95, ''],
+  }))}
+/>
+
+The graph shows one more result. Above about 80% coverage, both System One models agree with the support team more often than TF-IDF:
+
+| Coverage | TF-IDF | System One, stock 0.6B | System One, pruned |
+|---|---|---|---|
+| 90% | 90.2% | 91.4% | 91.5% |
+| 100% | 86.5% | 88.0% | 88.1% |
+
+Thus the LLMs do better on the hard, low-confidence tickets. At the 95% agreement target, coverage is only about 73%, so the main metric does not show this advantage.
+
+I compared the two System One models with a paired bootstrap on the 15,000 test tickets (300 resamples, 95% intervals). The values are pruned minus stock.
+
+| Metric | Difference | 95% interval | Result |
+|---|---|---|---|
+| AUC | −0.003 | −0.006 to −0.001 | Slightly worse |
+| Coverage at 95% | −3.6 points | −5.9 to −0.7 | Worse |
+| Accuracy | +0.2 points | −0.1 to +0.4 | Tied |
+
+## Findings
+
+**1. Better text prediction did not give better decisions.** The pruned model predicts complaint text much better (ppl 24.8 vs. 36.2). But its decisions are slightly worse. Perplexity is the wrong proxy for a classification task.
+
+**2. The input sets the ceiling, not the model.** Three very different models reach AUC ≈ 0.90: a linear model, stock 0.6B and pruned 0.6B. Thus the limit is probably the information in the text. A refund decision also depends on data that the text does not contain:
+
+- photos,
+- the customer's history,
+- the support agent who handles the ticket.
+
+A better-compressed backbone cannot find a signal that is not in its input.
+
+**3. The System One design works.** It uses one forward pass and takes 42 ms on a laptop. It is well calibrated (ECE ≈ 0.02). It decides about 73% of the tickets alone at 95% agreement. At 95% agreement, it has no advantage over TF-IDF on this input. It does better only on the hard, low-confidence tickets, above about 80% coverage. It becomes useful with richer inputs, or with more questions per ticket (refund amount, fraud risk), because one backbone can answer all of them.
+
+**4. Domain pruning fits text output, not short-text decisions.** Pruning made the model better at domain text. Use it when the output is text:
+
+- draft models for speculative decoding,
+- on-device autocomplete,
+- narrow code assistants.
+
+For decisions on short text, try rules and TF-IDF first.
+
+**5. The compute was small.** Distillation used 1.6M tokens. Minitron used about 94B. With more distillation compute, the pruned model would probably become a better language model. But finding 2 suggests that its decisions would stay at the same ceiling.
+
+## A rule I will keep
+
+Before you build an LLM decision model, run the cheap baselines in this order:
+
+1. Majority class.
+2. A simple rule.
+3. TF-IDF + logistic regression.
+
+Build the LLM only if:
+
+- the baselines are clearly not sufficient, or
+- the inputs are long or mixed-language, or
+- each input has several questions.
+
+In this experiment, the baselines took ten minutes. They told me most of what the LLM runs told me in ten hours.
+
+## Next
+
+The next step could be richer inputs, not a better backbone: order value, item prices and customer history. With these inputs, the System One model could have a fair chance to do better than the linear baseline.

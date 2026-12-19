@@ -1,0 +1,178 @@
+---
+/**
+ * Static SVG line chart with a hover tooltip and a data table.
+ * All series must share the same x values. Colors come from CSS variables
+ * (--series-1, --series-2, --baseline) so light and dark mode both work.
+ */
+interface Series {
+  name: string;
+  points: [number, number][];
+  color: 'series-1' | 'series-2' | 'baseline';
+  dashed?: boolean;
+  /** Optional highlighted point: [x, y, label]. */
+  marker?: [number, number, string];
+  /** Write the series name at the right end of the line. */
+  endLabel?: boolean;
+}
+
+interface Props {
+  title: string;
+  caption: string;
+  series: Series[];
+  xLabel: string;
+  yLabel: string;
+  xDomain: [number, number];
+  yDomain: [number, number];
+  xTicks: number[];
+  yTicks: number[];
+  yLog?: boolean;
+  /** Horizontal reference line: [y, label]. */
+  refLine?: [number, string];
+  xFormat?: string;
+  yFormat?: string;
+  legend?: boolean;
+}
+
+const {
+  title, caption, series, xLabel, yLabel, xDomain, yDomain, xTicks, yTicks,
+  yLog = false, refLine, xFormat = '', yFormat = '', legend = true,
+} = Astro.props;
+
+const W = 680, H = 340;
+const M = { l: 68, r: series.some((s) => s.endLabel) ? 118 : 20, t: 16, b: 46 };
+const pw = W - M.l - M.r, ph = H - M.t - M.b;
+
+const sx = (x: number) => M.l + ((x - xDomain[0]) / (xDomain[1] - xDomain[0])) * pw;
+const ty = (y: number) => (yLog ? Math.log10(y) : y);
+const sy = (y: number) => M.t + ph - ((ty(y) - ty(yDomain[0])) / (ty(yDomain[1]) - ty(yDomain[0]))) * ph;
+const clampY = (y: number) => Math.min(Math.max(y, yDomain[0]), yDomain[1]);
+
+const fmt = (v: number, unit: string) =>
+  `${Number.isInteger(v) ? v.toLocaleString('en-US') : v.toLocaleString('en-US', { maximumFractionDigits: 1 })}${unit}`;
+
+const path = (pts: [number, number][]) =>
+  pts.map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(clampY(y)).toFixed(1)}`).join('');
+
+const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const xs = series[0].points.map((p) => p[0]);
+const tableRows = xs.filter((_, i) => i % Math.max(1, Math.round(xs.length / 10)) === 0 || i === xs.length - 1);
+const data = JSON.stringify({
+  sx: xs.map((x) => +sx(x).toFixed(1)),
+  xs,
+  xFormat,
+  yFormat,
+  series: series.map((s) => ({ name: s.name, color: s.color, ys: s.points.map((p) => p[1]) })),
+});
+---
+
+<figure class="chart" id={id}>
+  <figcaption class="chart-title">{title}</figcaption>
+  {
+    legend && (
+      <ul class="chart-legend">
+        {series.map((s) => (
+          <li>
+            <svg width="22" height="10" aria-hidden="true">
+              <line x1="1" y1="5" x2="21" y2="5" class={`stroke-${s.color}`} stroke-dasharray={s.dashed ? '4 3' : undefined} />
+            </svg>
+            {s.name}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <div class="chart-plot" data-chart={data}>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}. ${caption}`}>
+      {yTicks.map((t) => (
+        <g>
+          <line class="grid" x1={M.l} x2={M.l + pw} y1={sy(t)} y2={sy(t)} />
+          <text class="tick" x={M.l - 8} y={sy(t)} text-anchor="end" dominant-baseline="middle">{fmt(t, yFormat)}</text>
+        </g>
+      ))}
+      {xTicks.map((t) => (
+        <text class="tick" x={sx(t)} y={M.t + ph + 18} text-anchor="middle">{fmt(t, xFormat)}</text>
+      ))}
+      <line class="axis" x1={M.l} x2={M.l + pw} y1={M.t + ph} y2={M.t + ph} />
+      <text class="axis-label" x={M.l + pw / 2} y={H - 6} text-anchor="middle">{xLabel}</text>
+      <text class="axis-label" transform={`translate(14 ${M.t + ph / 2}) rotate(-90)`} text-anchor="middle">{yLabel}</text>
+      {
+        refLine && (
+          <g>
+            <line class="ref" x1={M.l} x2={M.l + pw} y1={sy(refLine[0])} y2={sy(refLine[0])} />
+            <text class="ref-label" x={M.l + 6} y={sy(refLine[0]) - 6}>{refLine[1]}</text>
+          </g>
+        )
+      }
+      {series.map((s) => (
+        <path d={path(s.points)} class={`line stroke-${s.color}`} stroke-dasharray={s.dashed ? '6 4' : undefined} />
+      ))}
+      {series.map((s) =>
+        s.marker ? (
+          <g>
+            <circle cx={sx(s.marker[0])} cy={sy(s.marker[1])} r="4.5" class={`marker fill-${s.color}`} />
+            {s.marker[2] && (
+              <text class="marker-label" x={sx(s.marker[0]) - 8} y={sy(s.marker[1]) + 16} text-anchor="end">{s.marker[2]}</text>
+            )}
+          </g>
+        ) : null,
+      )}
+      {series.map((s) => {
+        if (!s.endLabel) return null;
+        const [x, y] = s.points[s.points.length - 1];
+        return <text class="end-label" x={sx(x) + 8} y={sy(y)} dominant-baseline="middle">{s.name}</text>;
+      })}
+      <line class="crosshair" x1="0" x2="0" y1={M.t} y2={M.t + ph} visibility="hidden" />
+      <rect class="hit" x={M.l} y={M.t} width={pw} height={ph} />
+    </svg>
+    <div class="chart-tip" hidden></div>
+  </div>
+  <p class="chart-caption">{caption}</p>
+  <details class="chart-data">
+    <summary>Show data</summary>
+    <table>
+      <thead>
+        <tr><th>{xLabel}</th>{series.map((s) => <th>{s.name}</th>)}</tr>
+      </thead>
+      <tbody>
+        {tableRows.map((x) => (
+          <tr>
+            <td>{fmt(x, xFormat)}</td>
+            {series.map((s) => <td>{fmt(s.points.find((p) => p[0] === x)![1], yFormat)}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</figure>
+
+<script>
+  for (const plot of document.querySelectorAll<HTMLElement>('.chart-plot')) {
+    const d = JSON.parse(plot.dataset.chart!);
+    const svg = plot.querySelector('svg')!;
+    const hit = svg.querySelector('.hit')!;
+    const cross = svg.querySelector<SVGLineElement>('.crosshair')!;
+    const tip = plot.querySelector<HTMLElement>('.chart-tip')!;
+    const fmt = (v: number, u: string) => `${v.toLocaleString('en-US', { maximumFractionDigits: 1 })}${u}`;
+    const hide = () => { cross.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+    hit.addEventListener('pointerleave', hide);
+    hit.addEventListener('pointermove', (e) => {
+      const ev = e as PointerEvent;
+      const pt = svg.createSVGPoint();
+      pt.x = ev.clientX; pt.y = ev.clientY;
+      const { x } = pt.matrixTransform(svg.getScreenCTM()!.inverse());
+      let i = 0;
+      for (let k = 1; k < d.sx.length; k++) if (Math.abs(d.sx[k] - x) < Math.abs(d.sx[i] - x)) i = k;
+      cross.setAttribute('x1', d.sx[i]); cross.setAttribute('x2', d.sx[i]);
+      cross.setAttribute('visibility', 'visible');
+      tip.innerHTML = `<strong>${fmt(d.xs[i], d.xFormat)}</strong>` + d.series
+        .map((s: { name: string; color: string; ys: number[] }) =>
+          `<div><span class="swatch bg-${s.color}"></span>${s.name}: ${fmt(s.ys[i], d.yFormat)}</div>`)
+        .join('');
+      tip.hidden = false;
+      const r = plot.getBoundingClientRect();
+      const left = ev.clientX - r.left;
+      tip.style.left = `${Math.min(left + 12, r.width - tip.offsetWidth - 4)}px`;
+      tip.style.top = `${ev.clientY - r.top + 12}px`;
+    });
+  }
+</script>
