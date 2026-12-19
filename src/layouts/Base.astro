@@ -40,8 +40,13 @@ const path = Astro.url.pathname;
     </script>
   </head>
   <body>
-    <header class="site-header">
-      <a class="name" href="/" aria-current={path === '/' ? 'page' : undefined}>Hardik Srivastava</a>
+    <header class:list={["site-header", { "is-home": path === "/" }]}>
+      {path === '/' ? <span class="name-spacer" /> : <a class="name" href="/">Hardik Srivastava</a>}
+      <nav class="site-nav" aria-label="Site">
+        <a href="/blog/" aria-current={path.startsWith('/blog') ? 'page' : undefined}>Blogs</a>
+        <a href="/open-source/" aria-current={path.startsWith('/open-source') ? 'page' : undefined}>Open source</a>
+        <a href="/about/" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a>
+      </nav>
       <button id="theme-toggle" class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Dark mode" hidden>
         <span class="knob" aria-hidden="true">
           <svg class="icon-sun" viewBox="0 0 24 24" width="12" height="12"><circle cx="12" cy="12" r="4.5" /><path d="M12 1.5v3M12 19.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M1.5 12h3M19.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" /></svg>
@@ -53,11 +58,10 @@ const path = Astro.url.pathname;
       <slot />
     </main>
     <footer class="site-footer">
-      <nav aria-label="Site">
-        <a href="/blog/" aria-current={path.startsWith('/blog') ? 'page' : undefined}>Blogs</a>
-        <a href="/open-source/" aria-current={path.startsWith('/open-source') ? 'page' : undefined}>Open source</a>
-        <a href="/about/" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a>
+      <span>Hardik Srivastava</span>
+      <nav aria-label="Elsewhere">
         <a href="https://github.com/oddlyspaced">GitHub</a>
+        <a href="https://www.linkedin.com/in/srivastavahardik/">LinkedIn</a>
         <a href="/rss.xml">RSS</a>
       </nav>
     </footer>

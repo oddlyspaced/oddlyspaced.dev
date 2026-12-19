@@ -171,3 +171,20 @@ test('blog page groups posts by month and year, newest first', () => {
   assert.ok(dec > -1 && nov > dec, 'December comes before November');
   assert.ok(nested > nov, 'a November post sits under November');
 });
+
+test('home page leads with the name as its main heading', () => {
+  assert.match(read('index.html'), /<h1[^>]*>Hardik Srivastava<\/h1>/);
+});
+
+test('header has site navigation on every page', () => {
+  for (const page of ['index.html', 'about/index.html', 'blog/index.html']) {
+    const header = read(page).match(/<header class="site-header[^"]*"[\s\S]*?<\/header>/)[0];
+    for (const href of ['/blog/', '/open-source/', '/about/']) {
+      assert.match(header, new RegExp(`href="${href}"`), `${page} header links ${href}`);
+    }
+  }
+});
+
+test('home project titles link to the project itself', () => {
+  assert.match(read('index.html'), /class="post-link" href="https:\/\/derpfest\.org\/"/);
+});
