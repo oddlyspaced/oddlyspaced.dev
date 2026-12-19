@@ -12,7 +12,7 @@ export function read(path) {
 test('home page shows name and role', () => {
   const html = read('index.html');
   assert.match(html, /Hardik Srivastava/);
-  assert.match(html, /Senior Engineer at Swish/);
+  assert.match(html, /Senior Engineer at (<a[^>]*>)?Swish/);
 });
 
 import { existsSync, writeFileSync, rmSync } from 'node:fs';

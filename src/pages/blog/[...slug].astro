@@ -29,10 +29,15 @@ const tags = post.data.tags.map((tag) => ({ tag, slug: tagSlug(tag) }));
     </div>
     {
       tags.length > 0 && (
-        <footer class="post-tags">
-          <span>Tagged</span>
-          {tags.map(({ tag, slug }) => (slug ? <a href={`/tags/${slug}/`}>{tag}</a> : <span>{tag}</span>))}
-        </footer>
+        <p class="filed">
+          Filed under{' '}
+          {tags.map(({ tag, slug }, i) => (
+            <>
+              {slug ? <a href={`/tags/${slug}/`}>{tag}</a> : <span>{tag}</span>}
+              {i < tags.length - 2 ? ', ' : i === tags.length - 2 ? ' and ' : '.'}
+            </>
+          ))}
+        </p>
       )
     }
   </article>

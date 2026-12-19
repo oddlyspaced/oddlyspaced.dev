@@ -24,3 +24,13 @@ Make the site look professional, minimal and clean, in light and dark mode. The 
 
 ## Non-goals
 Projects page, search, comments, analytics.
+
+## Revision 1 (user: "still looks very AI-esque"; picked direction C)
+Direction C, pure typography: no nav bar, no rules or dividers. Hierarchy comes from size, weight and space only.
+- Top of every page: the name only, as a small link home. Navigation (Blog, About, RSS, theme) moves to a plain text footer.
+- Monochrome: links use the text color with a soft underline. No accent hue. Chart series colors stay.
+- Inter with the optical-size axis (opsz). Titles: large, weight 500, not bold-and-tight.
+- Home: no hero and no section label. One short paragraph, then posts as title + month and description.
+- Post: date and reading time as plain text. Tags at the end as one sentence: "Filed under …".
+- Tables: no lines; muted header, spacing, tabular numerals.
+- Theme toggle: a text button in the footer ("Dark mode" / "Light mode"), hidden without JavaScript.
