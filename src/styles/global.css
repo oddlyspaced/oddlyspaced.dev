@@ -84,11 +84,10 @@ p { margin: 0 0 1.2rem; }
 
 /* Home and lists */
 .intro { font-size: 1.375rem; line-height: 1.5; max-width: 34rem; margin: 0 0 1.25rem; }
-.socials { display: flex; gap: 1.5rem; margin: 0 0 5rem; font-size: 1rem; }
+.socials { display: flex; gap: 1.5rem; margin: 0; font-size: 1rem; }
 .socials a { color: var(--muted); }
 .socials a:hover { color: var(--fg); }
 .section-title { font-size: 1rem; font-weight: 500; color: var(--muted); margin: 0 0 1.75rem; }
-.section-gap { margin-top: 5.5rem; }
 .oss-meta { display: block; margin-top: 0.4rem; font-size: 0.9375rem; font-weight: 500; }
 .oss-items { list-style: none; padding: 0; margin: 0.9rem 0 0; }
 .oss-items li { margin: 0.35rem 0; }
@@ -100,7 +99,9 @@ p { margin: 0 0 1.2rem; }
 .post-list a:hover { text-decoration: underline; text-decoration-color: var(--muted); }
 .post-list time { display: block; margin-top: 0.4rem; font-size: 0.9375rem; font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; }
 .post-list p { margin: 0.3rem 0 0; color: var(--muted); font-size: 1rem; line-height: 1.55; max-width: 34rem; }
-.more { margin-top: 3rem; }
+.more { margin: 3rem 0 0; }
+/* Home: a thin line between sections. */
+.home-section + .home-section { margin-top: 4rem; padding-top: 3.5rem; border-top: 1px solid var(--faint); }
 
 /* Post */
 .post-header { margin-bottom: 4rem; }
