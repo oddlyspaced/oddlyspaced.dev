@@ -90,7 +90,8 @@ p { margin: 0 0 1.2rem; }
 .post-list li + li { margin-top: 2.75rem; }
 .post-list a { font-size: 1.3125rem; font-weight: 500; line-height: 1.35; text-decoration: none; text-wrap: balance; }
 .post-list a:hover { text-decoration: underline; text-decoration-color: var(--muted); }
-.post-list p { margin: 0.45rem 0 0; color: var(--muted); font-size: 1rem; line-height: 1.55; max-width: 34rem; }
+.post-list time { display: block; margin-top: 0.4rem; font-size: 0.9375rem; font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; }
+.post-list p { margin: 0.3rem 0 0; color: var(--muted); font-size: 1rem; line-height: 1.55; max-width: 34rem; }
 .more { margin-top: 3rem; }
 
 /* Post */
