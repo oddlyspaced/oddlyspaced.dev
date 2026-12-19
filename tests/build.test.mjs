@@ -151,3 +151,14 @@ test('open source page groups contributions by year, newest first', () => {
   const rn = html.indexOf('>React Native<');
   assert.ok(y2026 > -1 && y2026 < derp && derp < y2024 && y2024 < rn, 'year headings precede their projects');
 });
+
+test('pages link the site icons and manifest', () => {
+  const html = read('index.html');
+  assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
+  assert.match(html, /rel="apple-touch-icon" href="\/apple-touch-icon\.png"/);
+  assert.match(html, /rel="manifest" href="\/site\.webmanifest"/);
+  for (const f of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest']) {
+    assert.ok(existsSync(new URL(f, DIST)), `${f} exists`);
+  }
+  assert.doesNotMatch(read('favicon.svg'), /M50\.4 78\.5/, 'not the default Astro favicon');
+});
