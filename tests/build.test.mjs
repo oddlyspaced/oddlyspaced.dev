@@ -162,3 +162,12 @@ test('pages link the site icons and manifest', () => {
   }
   assert.doesNotMatch(read('favicon.svg'), /M50\.4 78\.5/, 'not the default Astro favicon');
 });
+
+test('blog page groups posts by month and year, newest first', () => {
+  const html = read('blog/index.html');
+  const dec = html.indexOf('>December 2026</h2>');
+  const nov = html.indexOf('>November 2026</h2>');
+  const nested = html.indexOf('>Nested post<');
+  assert.ok(dec > -1 && nov > dec, 'December comes before November');
+  assert.ok(nested > nov, 'a November post sits under November');
+});

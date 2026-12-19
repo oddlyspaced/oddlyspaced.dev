@@ -1,12 +1,21 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
-import { getPosts } from '../../lib/posts';
+import { getPosts, groupByMonth } from '../../lib/posts';
 
 const posts = await getPosts();
+const groups = groupByMonth(posts);
 ---
 
 <Base title="Blog" description="All posts by Hardik Srivastava.">
   <h1 class="page-title">Blog</h1>
-  <PostList posts={posts} />
+  {posts.length === 0 && <PostList posts={posts} />}
+  {
+    groups.map((g) => (
+      <section class="year-group">
+        <h2 class="year">{g.label}</h2>
+        <PostList posts={g.posts} />
+      </section>
+    ))
+  }
 </Base>

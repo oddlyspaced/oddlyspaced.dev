@@ -21,3 +21,19 @@ export function readingTime(body: string | undefined): number {
   const words = (body ?? '').replace(/<[^>]*>|```[\s\S]*?```/g, ' ').split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 230));
 }
+
+export function formatMonthYear(date: Date): string {
+  return date.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+}
+
+/** Group posts (already newest first) by month, keeping the order. */
+export function groupByMonth(posts: Post[]): { label: string; posts: Post[] }[] {
+  const groups: { label: string; posts: Post[] }[] = [];
+  for (const post of posts) {
+    const label = formatMonthYear(post.data.date);
+    const last = groups[groups.length - 1];
+    if (last && last.label === label) last.posts.push(post);
+    else groups.push({ label, posts: [post] });
+  }
+  return groups;
+}
