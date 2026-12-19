@@ -19,7 +19,10 @@ const { Content } = await render(post);
       <h1>{post.data.title}</h1>
       <p class="meta">
         <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-        {post.data.tags.map((tag) => <a href={`/tags/${tagSlug(tag)}/`}>#{tag}</a>)}
+        {post.data.tags.map((tag) => {
+          const slug = tagSlug(tag);
+          return slug ? <a href={`/tags/${slug}/`}>#{tag}</a> : <span>#{tag}</span>;
+        })}
         {post.data.draft && <span class="draft">draft</span>}
       </p>
     </header>

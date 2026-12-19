@@ -12,7 +12,7 @@ export async function getStaticPaths() {
       const slug = tagSlug(name);
       if (!slug) continue;
       const entry = byTag.get(slug) ?? { name, posts: [] };
-      entry.posts.push(post);
+      if (!entry.posts.includes(post)) entry.posts.push(post);
       byTag.set(slug, entry);
     }
   }

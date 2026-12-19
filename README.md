@@ -4,7 +4,7 @@ Source for [oddlyspaced.dev](https://oddlyspaced.dev): Hardik Srivastava's portf
 
 ## Write a post
 
-1. Add a Markdown or MDX file to `src/content/blog/`. The file name becomes the URL: `pruning-qwen3.md` → `/blog/pruning-qwen3/`.
+1. Add a Markdown or MDX file to `src/content/blog/` (subfolders are fine). The path becomes the URL, in lowercase: `pruning-qwen3.md` → `/blog/pruning-qwen3/`, `notes/idea.md` → `/blog/notes/idea/`.
 2. Start the file with this frontmatter:
 
    ```yaml
@@ -30,7 +30,7 @@ Do not put raw Swish complaint data, complaint examples, or business figures in 
 | `pnpm dev` | Start the dev server at `localhost:4321` (drafts visible). |
 | `pnpm build` | Build the production site to `dist/`. |
 | `pnpm preview` | Serve `dist/` locally. |
-| `pnpm test` | Build with the posts in `tests/fixtures/blog/` and run the checks in `tests/`. |
+| `pnpm test` | Build with the posts in `tests/fixtures/blog/` and run the checks in `tests/`. This overwrites `dist/`; run `pnpm build` again before `pnpm preview`. |
 
 ## Layout
 
@@ -44,5 +44,5 @@ Do not put raw Swish complaint data, complaint examples, or business figures in 
 
 1. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick this repo.
 2. Framework preset: Astro. Build command: `pnpm build`. Build output directory: `dist`.
-3. Environment variable: `NODE_VERSION` = `22.23.4` or newer (local builds use Node 26).
+3. Environment variables: `NODE_VERSION` = `22.23.4` or newer (local builds use Node 26), and `PNPM_VERSION` = `11.17.0` (matches `packageManager` in `package.json`). Check the first deploy log for the versions it used.
 4. After the first deploy: project → Custom domains → add `oddlyspaced.dev` (and `www.oddlyspaced.dev` if wanted).

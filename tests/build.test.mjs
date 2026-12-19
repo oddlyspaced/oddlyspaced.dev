@@ -15,7 +15,7 @@ test('home page shows name and role', () => {
   assert.match(html, /Senior Engineer at Swish/);
 });
 
-import { existsSync } from 'node:fs';
+import { existsSync, writeFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -53,11 +53,17 @@ test('pages load KaTeX css', () => {
 });
 
 test('empty site builds', () => {
-  const env = { ...process.env };
-  delete env.TEST_FIXTURES;
-  const r = spawnSync('pnpm', ['astro', 'build', '--outDir', 'dist-empty'], { cwd: ROOT, env, encoding: 'utf8' });
-  assert.equal(r.status, 0, r.stderr);
-  assert.match(readFileSync(new URL('dist-empty/index.html', new URL('../', import.meta.url)), 'utf8'), /No posts yet\./);
+  // Build from an empty fixture folder, so real posts in src/content/blog never affect this test.
+  const env = { ...process.env, TEST_FIXTURES: 'empty' };
+  const probe = new URL('src/content/blog/__probe.md', new URL('../', import.meta.url));
+  writeFileSync(probe, '---\ntitle: Probe\ndescription: x\ndate: 2026-01-01\n---\nx\n');
+  try {
+    const r = spawnSync('pnpm', ['astro', 'build', '--outDir', 'dist-empty'], { cwd: ROOT, env, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(readFileSync(new URL('dist-empty/index.html', new URL('../', import.meta.url)), 'utf8'), /No posts yet\./);
+  } finally {
+    rmSync(probe);
+  }
 });
 
 test('tag pages use slugs', () => {
@@ -77,4 +83,25 @@ test('about page exists', () => {
 
 test('sitemap exists', () => {
   assert.ok(existsSync(new URL('sitemap-index.xml', DIST)));
+});
+
+test('posts in subfolders build', () => {
+  assert.match(read('blog/notes/nested-post/index.html'), /Nested post/);
+});
+
+test('non-ASCII tags get working links', () => {
+  const html = read('blog/hello-world/index.html');
+  assert.doesNotMatch(html, /href="\/tags\/\/"/);
+  assert.match(read('tags/推理/index.html'), /Hello, world/);
+});
+
+test('tags that share a slug list each post once', () => {
+  const html = read('tags/c/index.html');
+  assert.equal(html.split('/blog/second-post/').length - 1, 1);
+});
+
+test('404 page exists', () => {
+  const html = read('404.html');
+  assert.match(html, /Page not found/);
+  assert.match(html, /oddlyspaced/);
 });
