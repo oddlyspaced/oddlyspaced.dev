@@ -50,6 +50,7 @@ const path = Astro.url.pathname;
     <footer class="site-footer">
       <nav aria-label="Site">
         <a href="/blog/" aria-current={path.startsWith('/blog') ? 'page' : undefined}>Blog</a>
+        <a href="/open-source/" aria-current={path.startsWith('/open-source') ? 'page' : undefined}>Open source</a>
         <a href="/about/" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a>
         <a href="https://github.com/oddlyspaced">GitHub</a>
         <a href="/rss.xml">RSS</a>

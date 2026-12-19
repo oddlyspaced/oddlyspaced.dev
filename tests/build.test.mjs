@@ -127,3 +127,18 @@ test('home page links socials', () => {
   assert.match(html, /href="https:\/\/github\.com\/oddlyspaced"/);
   assert.match(html, /href="https:\/\/www\.linkedin\.com\/in\/srivastavahardik\/"/);
 });
+
+test('home page has an open source section after blogs', () => {
+  const html = read('index.html');
+  const blogs = html.indexOf('>Blogs<');
+  const oss = html.indexOf('>Open source<');
+  assert.ok(blogs > -1 && oss > blogs, 'Open source heading comes after Blogs');
+  assert.match(html, /href="\/open-source\/"/);
+});
+
+test('open source page links contributions', () => {
+  const html = read('open-source/index.html');
+  assert.match(html, /DerpFest/);
+  assert.match(html, /href="https:\/\/github\.com\/DerpFest-AOSP\/android_vendor_derpfest\/pull\/14"/);
+  assert.match(html, /href="https:\/\/github\.com\/react\/react-native\/commit\/cc1d2853fb2b64adfb884cb30c8d22ce0260be15"/);
+});

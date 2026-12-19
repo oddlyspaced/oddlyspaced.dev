@@ -1,0 +1,30 @@
+[
+  {
+    "project": "DerpFest",
+    "url": "https://derpfest.org/",
+    "about": "Custom Android ROM",
+    "date": "2026-11-23",
+    "summary": "Added opt-in on-device notification summaries that run a local llama.cpp model, and fixed several SystemUI and theming issues.",
+    "items": [
+      { "text": "Opt-in on-device notification summaries", "url": "https://github.com/DerpFest-AOSP/android_vendor_derpfest/pull/14" },
+      { "text": "Track DerpSummarizer and llama.cpp in the manifest", "url": "https://github.com/DerpFest-AOSP/android_manifest/pull/10" },
+      { "text": "Link the on-device summary model from Settings", "url": "https://github.com/DerpFest-AOSP/android_packages_apps_Settings/pull/5" },
+      { "text": "Bring back quick pulldown with the scene container", "url": "https://github.com/DerpFest-AOSP/android_frameworks_base/pull/12" },
+      { "text": "Keep the shade and volume surfaces black in pitch-black mode", "url": "https://github.com/DerpFest-AOSP/android_frameworks_base/pull/11" },
+      { "text": "Sort font options alphabetically in ThemePicker", "url": "https://github.com/DerpFest-AOSP/android_packages_apps_ThemePicker/pull/8" },
+      { "text": "Drop a duplicate static Inter font overlay", "url": "https://github.com/DerpFest-AOSP/android_vendor_fontage/pull/1" }
+    ]
+  },
+  {
+    "project": "React Native",
+    "url": "https://github.com/react/react-native",
+    "about": "Cross-platform app framework",
+    "date": "2024-11-22",
+    "summary": "Added Android accessibility checks for invert colors and grayscale mode, and converted the SystemInfo module to Kotlin.",
+    "items": [
+      { "text": "Detect invert colors through Android accessibility", "url": "https://github.com/react/react-native/commit/cc1d2853fb2b64adfb884cb30c8d22ce0260be15" },
+      { "text": "Detect grayscale mode on Android", "url": "https://github.com/react/react-native/commit/e70202e606be3101da33d28f5403443c3e84749e" },
+      { "text": "Convert the SystemInfo module classes to Kotlin", "url": "https://github.com/react/react-native/commit/8dc2c90ce5f4b30f4729560aed2412e6d29f39fa" }
+    ]
+  }
+]

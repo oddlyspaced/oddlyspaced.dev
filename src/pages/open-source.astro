@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import OpenSourceList from '../components/OpenSourceList.astro';
+import { contributions } from '../lib/open-source';
+---
+
+<Base title="Open source" description="Open source contributions by Hardik Srivastava.">
+  <h1 class="page-title">Open source</h1>
+  <OpenSourceList items={contributions} detailed />
+</Base>
