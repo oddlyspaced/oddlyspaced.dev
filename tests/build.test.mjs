@@ -188,3 +188,46 @@ test('header has site navigation on every page', () => {
 test('home project titles link to the project itself', () => {
   assert.match(read('index.html'), /class="post-link" href="https:\/\/derpfest\.org\/"/);
 });
+
+const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+
+test('robots.txt allows crawling and points to the sitemap', () => {
+  const robots = read('robots.txt');
+  assert.match(robots, /User-agent: \*/);
+  assert.match(robots, /Sitemap: https:\/\/oddlyspaced\.dev\/sitemap-index\.xml/);
+});
+
+test('llms.txt summarises the site and lists posts', () => {
+  const llms = read('llms.txt');
+  assert.match(llms, /^# Hardik Srivastava/);
+  assert.match(llms, /\/blog\/hello-world\//);
+  assert.match(llms, /oddlyspaced/);
+});
+
+test('home has Person and WebSite structured data', () => {
+  const types = jsonLd(read('index.html')).flatMap((d) => d['@graph'] ?? [d]).map((n) => n['@type']);
+  assert.ok(types.includes('Person') && types.includes('WebSite'), types.join(','));
+});
+
+test('posts have BlogPosting structured data and article meta', () => {
+  const html = read('blog/hello-world/index.html');
+  const post = jsonLd(html).flatMap((d) => d['@graph'] ?? [d]).find((n) => n['@type'] === 'BlogPosting');
+  assert.ok(post, 'BlogPosting present');
+  assert.equal(post.headline, 'Hello, world');
+  assert.ok(post.datePublished.startsWith('2026-12-'));
+  assert.match(html, /<meta property="og:type" content="article"/);
+  assert.match(html, /<meta property="article:published_time"/);
+});
+
+test('pages have social preview tags', () => {
+  const html = read('index.html');
+  assert.match(html, /<meta property="og:image" content="https:\/\/oddlyspaced\.dev\/og\.png"/);
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/oddlyspaced\.dev\/"/);
+  assert.ok(existsSync(new URL('og.png', DIST)));
+});
+
+test('tag pages are noindex and left out of the sitemap', () => {
+  assert.match(read('tags/test/index.html'), /<meta name="robots" content="noindex, follow"/);
+  assert.doesNotMatch(read('sitemap-0.xml'), /\/tags\//);
+});

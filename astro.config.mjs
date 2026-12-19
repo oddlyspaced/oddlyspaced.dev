@@ -7,7 +7,7 @@ import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
   site: 'https://oddlyspaced.dev',
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/tags/') })],
   markdown: {
     remarkPlugins: [remarkMath],
     rehypePlugins: [rehypeKatex],

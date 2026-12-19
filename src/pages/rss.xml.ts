@@ -1,12 +1,13 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { getPosts } from '../lib/posts';
+import { SITE } from '../lib/site';
 
 export async function GET(context: APIContext) {
   const posts = await getPosts();
   return rss({
     title: 'oddlyspaced',
-    description: 'Hardik Srivastava — notes on model pruning, distillation, and small fast models.',
+    description: SITE.description,
     site: context.site ?? 'https://oddlyspaced.dev',
     items: posts.map((post) => ({
       title: post.data.title,

@@ -7,7 +7,7 @@ const posts = await getPosts();
 const groups = groupByMonth(posts);
 ---
 
-<Base title="Blogs" description="All posts by Hardik Srivastava.">
+<Base title="Blogs" description="Posts by Hardik Srivastava (oddlyspaced): experiments with small language models, pruning, distillation and decision models, with results and what did not work.">
   <h1 class="page-title">Blogs</h1>
   {posts.length === 0 && <PostList posts={posts} />}
   {

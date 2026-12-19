@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getPosts, formatDateLong, readingTime, type Post } from '../../lib/posts';
 import { tagSlug } from '../../lib/slug';
+import { SITE, personId, websiteId } from '../../lib/site';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -11,10 +12,34 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props as { post: Post };
 const { Content } = await render(post);
+const url = new URL(`/blog/${post.id}/`, Astro.site).href;
+const posting = {
+  '@type': 'BlogPosting',
+  '@id': `${url}#post`,
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  url,
+  mainEntityOfPage: url,
+  inLanguage: 'en',
+  keywords: post.data.tags.join(', '),
+  wordCount: (post.body ?? '').split(/\s+/).filter(Boolean).length,
+  image: new URL(SITE.image, Astro.site).href,
+  author: { '@id': personId },
+  publisher: { '@id': personId },
+  isPartOf: { '@id': websiteId },
+};
 const tags = post.data.tags.map((tag) => ({ tag, slug: tagSlug(tag) }));
 ---
 
-<Base title={post.data.title} description={post.data.description}>
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  published={post.data.date}
+  tags={post.data.tags}
+  schema={[posting]}
+>
   <article class="post">
     <header class="post-header">
       <h1>{post.data.title}</h1>
