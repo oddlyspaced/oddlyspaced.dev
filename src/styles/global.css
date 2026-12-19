@@ -84,6 +84,7 @@ p { margin: 0 0 1.2rem; }
 
 /* Home and lists */
 .intro { font-size: 1.375rem; line-height: 1.5; max-width: 34rem; margin: 0 0 5rem; }
+.section-title { font-size: 1rem; font-weight: 500; color: var(--muted); margin: 0 0 1.75rem; }
 .page-title { margin-bottom: 3.5rem; }
 .post-list { list-style: none; padding: 0; margin: 0; }
 .post-list li + li { margin-top: 2.75rem; }
