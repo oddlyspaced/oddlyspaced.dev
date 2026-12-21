@@ -1,0 +1,76 @@
+---
+title: "Pareto's principle in the world of engineering with AI"
+description: "AI has made it possible to build almost anything, quickly. That does not make every problem worth solving. Why I still start with 20% of the effort, with two examples from my work at Swish."
+date: 2026-12-22
+tags: [opinion, ai, engineering, mvp]
+draft: false
+---
+
+I'm a senior engineer at [Swish](https://justswish.in). AI can now build almost anything you ask it to, which means the hard part of my job has quietly shifted. It's less about how to build something and more about deciding what is worth building at all. This post is about how I make that call.
+
+## Four codebases, one small question
+
+A few weeks ago I built delivery instructions for Swish. A customer tells us how they'd like their order delivered, and the rider sees it when they arrive. Simple to describe, but it touches four codebases: the consumer app, the consumer backend, the rider app and the rider backend.
+
+With AI, I could have built the whole thing in one pass. Polished screens in both apps, the services talking to each other, tests across the full flow. It would have been fast. It would also have left me with changes across four codebases to review before I knew whether the core flow even worked.
+
+Instead, I started with one question: **what is the smallest change that saves a customer's instructions and gets them to show up in the rider app?**
+
+The answer had no UI in it at all. It was a handful of simple APIs that carried the instructions from one backend to the other. I ran that flow until it worked end to end, and only then did I build the screens in both apps and test the real use cases.
+
+The feature has grown since. It now has voice notes, a tip for the rider and a photo as proof of delivery. Each of those went on top of a base I had already proven.
+
+## AI has removed the cost of building
+
+There's a whole class of problems that engineers used to choose not to solve. Not because they were hard, but because they weren't worth the time: the rare edge case, the retry logic for a failure you see once a year, the optimisation for traffic you don't have yet. We cut those to ship. Now they cost almost nothing.
+
+The barrier to building things has nearly disappeared. Anyone can build anything, and most problems can be solved quickly. Start a new project today and you can get something that looks finished from a single prompt.
+
+This is very exciting. You can handle every edge case. You can build complex systems that connect to each other, optimised for everything from day one.
+
+**But your first version doesn't need any of that.**
+
+## 20% of the effort, 80% of the result
+
+The idea I keep coming back to is Pareto's principle, the 80/20 rule: roughly 80% of the result comes from 20% of the effort. When starting a project, I want to put in about 20% of the effort to get 80% of what I'm after.
+
+The numbers are vague, and that's fine. I can't measure them and I don't try. What I actually use is a question:
+
+> What is the least code, logic and system I need to prove my hypothesis and set up a base?
+
+That's the question I asked with delivery instructions. The hypothesis was simply that instructions saved by a customer could reach the rider. The base was the APIs that carried them. Everything else could wait until that worked.
+
+## If the rest is cheap, why not build it?
+
+This is the obvious pushback. If AI makes the remaining work cheap too, why stop at the base?
+
+Because writing the code was never the only cost. The bigger cost is understanding it.
+
+A minimal base is easy to review and easy to iterate on. I can read every line, I know why each part is there, and I can change it without fear. Every iteration starts from something I understand. That gives me a solid base, and more importantly, a base I actually know.
+
+A system built all at once is a different story. It's much harder to review, and often it just isn't readable. There's too much of it, it arrives in one go, and it solves problems I haven't run into yet. I end up not really knowing what's going on in my own system, and when something breaks, I'm debugging code I never properly read.
+
+There are two more costs that are easy to miss:
+
+- **Every extra path has to be owned.** Each fallback, retry and special case needs to be tested, maintained, and understood by whoever comes next. Code is cheap to write. It isn't cheap to own.
+- **You don't know which edge cases are real.** Not until users hit them. Before that, you're guessing, and code written for a guessed edge case often handles the wrong one.
+
+## One fallback, not a tree of them
+
+The second example is our new rider onboarding.
+
+We recently moved riders to an onboarding flow built on DigiLocker, the Indian government's digital document wallet. It replaced an older flow that used OCR, where riders scanned their physical Aadhaar and PAN cards (India's national ID and tax ID). This wasn't a small change. The data format was different, every rider had to redo their KYC, and the systems that depend on that data, like payouts and shift management, were affected too.
+
+We knew plenty of riders might not have DigiLocker linked, and that the new flow could fail in a lot of ways. We could have built layers of fallbacks to cover every case: a back-off counter that tracks errors and reacts to them, or a separate handler for each kind of failure. With AI, none of that would have taken long.
+
+We went with something much simpler. **If anything breaks, we check the error, and the rider sees the old OCR flow.**
+
+Swish is an ops-heavy business, and our operations team works directly with riders. So when a rider gets stuck, they reach out, and we solve their specific case. The system stays simple and easy to maintain, and it stays open to the problems that actually show up. When we see the same one often enough, we can build for it then.
+
+## Build the rest once the base works
+
+AI has changed what is possible to build. It has not changed what makes a system good. A good system is one the people running it understand, that does the job it needs to do today, and that is easy to change when tomorrow's job shows up. None of that comes from writing more code, faster.
+
+I think the engineers who get the most out of AI will not be the ones who build the most. They will be the ones who are disciplined about what not to build yet. Speed is valuable when it is pointed at a proven base and at problems users actually have. Pointed at every edge case you can imagine, it just produces more code that nobody fully understands.
+
+Pareto's principle matters even more now that building is cheap. Start with the 20%: the smallest piece that proves your idea, and that you fully understand. Then build the rest when you know you need it.
